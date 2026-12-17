@@ -107,8 +107,8 @@ mod tests {
     fn input() -> RenderInput {
         RenderInput {
             active: (
-                "enmaas".into(),
-                "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017".into(),
+                "enmaas-oai".into(),
+                "rits/thinkingmachines/Inkling-2-Small".into(),
             ),
             entries: entries(),
             agent: "build".into(),
@@ -122,7 +122,7 @@ mod tests {
         assert_eq!(value["$schema"], SCHEMA_URL);
         assert_eq!(
             value["model"],
-            "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+            "enmaas-oai/rits/thinkingmachines/Inkling-2-Small"
         );
         assert_eq!(value["default_agent"], "build");
         assert_eq!(

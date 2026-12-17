@@ -15,7 +15,7 @@ case "$1" in
     ;;
   models)
     echo "ai-bu/publishers/prelude-maas/models/glm-53-flash"
-    echo "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    echo "enmaas-oai/rits/thinkingmachines/Inkling-2-Small"
     ;;
   auth)
     case "$2" in
@@ -141,11 +141,15 @@ fn enmaas_is_the_default_when_both_are_configured() {
             .unwrap();
     assert_eq!(
         config["model"],
-        "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        "enmaas-oai/rits/thinkingmachines/Inkling-2-Small"
     );
     assert_eq!(
         config["providers"]["enmaas"]["settings"]["baseURL"],
         "https://enmaas.test/v1"
+    );
+    assert_eq!(
+        config["providers"]["enmaas-oai"]["models"]["rits/thinkingmachines/Inkling-2-Small"]["settings"]["reasoningEffort"],
+        "high"
     );
     assert_eq!(
         config["providers"]["enmaas"]["package"],

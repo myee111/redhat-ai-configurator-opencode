@@ -25,7 +25,7 @@ come from the environment or a key file. See [Reference](#reference).
 RHEL 10.2 (x86_64 or aarch64):
 
 ```sh
-sudo dnf install ./redhat-ai-configurator-opencode-0.1.0-1.el10.x86_64.rpm
+sudo dnf install ./redhat-ai-configurator-opencode-0.2.0-1.el10.x86_64.rpm
 ```
 
 The RPM does not require OpenCode. On first run the installer downloads the
@@ -180,7 +180,7 @@ they are replaced.
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "model": "enmaas-oai/rits/thinkingmachines/Inkling-2-Small",
   "default_agent": "build",
   "providers": {
     "ai-bu": {
@@ -202,8 +202,10 @@ they are replaced.
 Keys, providers and models the installer does not own are preserved; it only
 replaces its own provider entries plus `model` and `default_agent`. JSONC input
 is accepted, though the rewrite is plain JSON. Every replaced file is backed up to `<file>.bak-<timestamp>`.
-If both services are configured, EnMaaS wins so **DeepSeek 4.1 Flash** is the
-default; with only Red Hat AI MaaS, **GLM 5.3 Flash** is.
+If both services are configured, EnMaaS wins so **Inkling 2 Small** is the
+default; with only Red Hat AI MaaS, **GLM 5.3 Flash** is. Inkling 2 Small is
+written with `settings: { "reasoningEffort": "high" }`, which OpenCode sends as
+`reasoning_effort: "high"`.
 
 ### Security
 

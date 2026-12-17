@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           redhat-ai-configurator-opencode
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Installer that installs and configures OpenCode for Red Hat AI MaaS and EnMaaS
 
@@ -57,6 +57,13 @@ cargo test --offline --locked
 %doc README.md
 
 %changelog
+* Wed Dec 16 2026 Matthew Yee <yee.matthew@gmail.com> - 0.2.0-1
+- Default model is now Inkling 2 Small, served by the EnMaaS OpenAI-compatible
+  provider with reasoningEffort high; DeepSeek 4.1 Flash is removed
+- The EnMaaS API key credential is stored under the provider's stable handle,
+  independent of which declarative serves the default model
+- The TUI's default model selection follows the provider's default model
+
 * Wed Nov 04 2026 Matthew Yee <yee.matthew@gmail.com> - 0.1.0-1
 - Initial package: installs the OpenCode CLI when missing and configures it for
   Red Hat AI MaaS and EnMaaS

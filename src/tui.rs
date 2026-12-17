@@ -85,7 +85,7 @@ struct ProviderUi {
 
 impl ProviderUi {
     fn new(spec: &'static ProviderSpec) -> Self {
-        let models = spec
+        let models: Vec<ModelChoice> = spec
             .declaratives
             .iter()
             .flat_map(|declarative| {
@@ -96,6 +96,10 @@ impl ProviderUi {
                 })
             })
             .collect();
+        let model_index = models
+            .iter()
+            .position(|model| model.name == spec.default_model)
+            .unwrap_or(0);
         Self {
             spec,
             selected: true,
@@ -103,7 +107,7 @@ impl ProviderUi {
             keep_existing: false,
             status: KeyStatus::Idle,
             models,
-            model_index: 0,
+            model_index,
             reachable: None,
         }
     }
@@ -417,7 +421,7 @@ impl App {
         if provider.key_text.trim().is_empty() {
             if self
                 .credentials_existing
-                .contains(provider.spec.default_provider)
+                .contains(provider.spec.handle)
             {
                 provider.keep_existing = true;
                 provider.status = KeyStatus::Ok("using the key already stored".into());
@@ -1077,7 +1081,7 @@ fn draw_keys(frame: &mut Frame, app: &App, area: Rect) {
     let masked = if provider.key_text.is_empty() {
         if app
             .credentials_existing
-            .contains(provider.spec.default_provider)
+            .contains(provider.spec.handle)
         {
             "press enter to keep the stored key, or paste a new one".to_string()
         } else {
@@ -1412,7 +1416,7 @@ mod tests {
         let screen = render(&app, 110, 34);
         assert!(screen.contains("default agent"));
         assert!(screen.contains("build"));
-        assert!(screen.contains("DeepSeek 4.1 Flash"));
+        assert!(screen.contains("Inkling 2 Small"));
     }
 
     #[test]

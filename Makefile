@@ -38,7 +38,8 @@ $(DIST)/$(NAME)-$(VERSION).tar.gz: $(DIST)
 $(DIST)/$(NAME)-$(VERSION)-vendor.tar.gz: $(DIST)
 	rm -rf $(DIST)/vendor-stage $(DIST)/vendor $(DIST)/vendor-config.toml
 	cargo vendor --locked $(DIST)/vendor > $(DIST)/vendor-config.toml
-	sed -i 's|^directory = .*|directory = "vendor"|' $(DIST)/vendor-config.toml
+	sed -i.bak -e 's|^directory = .*|directory = "vendor"|' $(DIST)/vendor-config.toml
+	rm -f $(DIST)/vendor-config.toml.bak
 	mkdir -p $(DIST)/vendor-stage/.cargo
 	cp $(DIST)/vendor-config.toml $(DIST)/vendor-stage/.cargo/config.toml
 	mv $(DIST)/vendor $(DIST)/vendor-stage/vendor

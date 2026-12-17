@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn configured_ids_come_from_model_and_providers() {
         let text = r#"{
-          "model": "enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "model": "enmaas-oai/rits/thinkingmachines/Inkling-2-Small",
           "providers": { "ai-bu": {}, "enmaas": {}, "enmaas-oai": {} }
         }"#;
         let ids = configured_provider_ids(Some(text));

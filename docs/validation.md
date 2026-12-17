@@ -62,6 +62,22 @@ install-configure-verify flow and `opencode models` listed 30 models.
 
 `dist/` and `*.rpm` are gitignored, so the artifacts stay local.
 
+## 0.2.0 (2026-12-16)
+
+Built for x86_64 in a UBI 10 (el10_3) amd64 container with the vendor tarball,
+so the crates compile offline; `%check` ran the test suite there. The RPMs were
+then validated on a throwaway GCP RHEL 10 instance (image `rhel-10-1-11-13-25`,
+zone `us-west2-c`, deleted afterwards):
+
+1. `sudo dnf install -y` the RPM; file set and `.el10` tag correct.
+2. Cold run downloaded `opencode v2.5.1` to `~/.local/bin` and wrote
+   `~/.config/opencode/opencode.json` with `model` set to
+   `enmaas-oai/rits/thinkingmachines/Inkling-2-Small`, `default_agent: build`,
+   and the Inkling model entry carrying `settings.reasoningEffort: "high"`.
+3. A second identical run returned `changed: false`.
+4. `opencode models` listed `enmaas-oai/rits/thinkingmachines/Inkling-2-Small`
+   (DeepSeek is gone).
+
 ## Reproduce
 
 ```sh

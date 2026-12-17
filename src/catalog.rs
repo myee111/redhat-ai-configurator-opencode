@@ -44,6 +44,8 @@ pub struct Model {
     pub provider: &'static str,
     /// Context window written to the OpenCode model entry.
     pub context_limit: u64,
+    /// Written as `settings.reasoningEffort` on the model entry when set.
+    pub reasoning_effort: Option<&'static str>,
 }
 
 /// Output token ceiling written to every model entry. OpenCode uses it to
@@ -96,7 +98,7 @@ pub struct ProviderSpec {
     pub default_provider: &'static str,
     pub default_model: &'static str,
     /// Which provider becomes the default when several are configured. EnMaaS
-    /// wins so DeepSeek 4.1 Flash is the first model.
+    /// wins so Inkling 2 Small is the first model.
     pub priority: u8,
 }
 
@@ -133,126 +135,146 @@ const RHAI_MAAS_MODELS: &[Model] = &[
         display: "GLM 5.3 Flash",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "publishers/prelude-maas/models/qwen38-27b",
         display: "Qwen 3.8 27B",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "publishers/prelude-maas/models/llama-4-scout-17b-16e-w4a16",
         display: "Llama 4 Scout 17B",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "publishers/prelude-maas/models/nemotron-cascade-2-30b",
         display: "Nemotron Cascade 2 30B",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "publishers/prelude-maas/models/gemma4",
         display: "Gemma 4",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "publishers/prelude-maas/models/llama-32-3b",
         display: "Llama 3.2 3B",
         provider: "ai-bu",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
 ];
 
 const ENMAAS_MODELS: &[Model] = &[
     Model {
-        name: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-        display: "DeepSeek 4.1 Flash",
-        provider: "enmaas",
-        context_limit: 1_000_000,
-    },
-    Model {
         name: "rits/zai-org/glm-5-3",
         display: "GLM 5.3",
         provider: "enmaas",
         context_limit: 1_000_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-opus-5-5",
         display: "Claude Opus 5.5",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-opus-5",
         display: "Claude Opus 5",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-opus-4-8",
         display: "Claude Opus 4.8",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-opus-4-6",
         display: "Claude Opus 4.6",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-sonnet-5-5",
         display: "Claude Sonnet 5.5",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-sonnet-5",
         display: "Claude Sonnet 5",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-sonnet-4-6",
         display: "Claude Sonnet 4.6",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
     Model {
         name: "claude-haiku-4-5",
         display: "Claude Haiku 4.5",
         provider: "enmaas",
         context_limit: 200_000,
+        reasoning_effort: None,
     },
 ];
 
 const ENMAAS_OPENAI_MODELS: &[Model] = &[
     Model {
+        name: "rits/thinkingmachines/Inkling-2-Small",
+        display: "Inkling 2 Small",
+        provider: "enmaas-oai",
+        context_limit: 1_048_576,
+        reasoning_effort: Some("high"),
+    },
+    Model {
         name: "gemini-3.1-pro-preview",
         display: "Gemini 3.1 Pro",
         provider: "enmaas-oai",
         context_limit: 1_000_000,
+        reasoning_effort: None,
     },
     Model {
         name: "gemini-3.8-flash",
         display: "Gemini 3.8 Flash",
         provider: "enmaas-oai",
         context_limit: 1_000_000,
+        reasoning_effort: None,
     },
     Model {
         name: "gemini-3.7-flash",
         display: "Gemini 3.7 Flash",
         provider: "enmaas-oai",
         context_limit: 1_000_000,
+        reasoning_effort: None,
     },
     Model {
         name: "gemini-3.6-flash",
         display: "Gemini 3.6 Flash",
         provider: "enmaas-oai",
         context_limit: 1_000_000,
+        reasoning_effort: None,
     },
 ];
 
@@ -304,8 +326,8 @@ pub const PROVIDERS: &[ProviderSpec] = &[
         vpn: VpnNeed::On,
         secret: "ENMAAS_API_KEY",
         declaratives: ENMAAS_DECLARATIVES,
-        default_provider: "enmaas",
-        default_model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        default_provider: "enmaas-oai",
+        default_model: "rits/thinkingmachines/Inkling-2-Small",
         priority: 0,
     },
 ];
@@ -369,12 +391,16 @@ mod tests {
     }
 
     #[test]
-    fn enmaas_defaults_to_deepseek() {
+    fn enmaas_defaults_to_inkling_on_the_openai_compatible_entry() {
         let spec = find("enmaas").unwrap();
         assert_eq!(
             spec.default_model,
-            "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+            "rits/thinkingmachines/Inkling-2-Small"
         );
+        assert_eq!(spec.default_provider, "enmaas-oai");
+        let (declarative, model) = resolve_model(spec, spec.default_model).unwrap();
+        assert_eq!(declarative.name, "enmaas-oai");
+        assert_eq!(model.reasoning_effort, Some("high"));
         assert!(spec.priority < find("rhai-maas").unwrap().priority);
     }
 

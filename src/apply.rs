@@ -125,7 +125,9 @@ pub fn build(sel: &Selection) -> Result<Plan> {
             }
         }
 
-        let integration = spec.default_provider;
+        // The credential is stored under the provider's stable handle, not
+        // the declarative serving the default model.
+        let integration = spec.handle;
         let provided = sel
             .keys
             .iter()
@@ -157,7 +159,7 @@ pub fn build(sel: &Selection) -> Result<Plan> {
         }
     }
 
-    // EnMaaS wins when both are configured, so DeepSeek 4.1 Flash is the
+    // EnMaaS wins when both are configured, so Inkling 2 Small is the
     // default. Ties fall back to the order the user selected.
     let active_spec = selected
         .iter()
@@ -320,7 +322,7 @@ mod tests {
             .find(|op| op.path.ends_with("opencode.json"))
             .map(|op| op.contents.clone())
             .unwrap();
-        assert!(model.contains("\"model\": \"enmaas/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017\""));
+        assert!(model.contains("\"model\": \"enmaas-oai/rits/thinkingmachines/Inkling-2-Small\""));
         assert!(model.contains("\"default_agent\": \"build\""));
     }
 

@@ -9,16 +9,17 @@ use crate::catalog::{self, Declarative};
 pub fn entry(declarative: &Declarative) -> (String, Value) {
     let mut models = Map::new();
     for model in declarative.models {
-        models.insert(
-            model.name.into(),
-            json!({
-                "name": model.display,
-                "limit": {
-                    "context": model.context_limit,
-                    "output": catalog::OUTPUT_LIMIT,
-                },
-            }),
-        );
+        let mut entry = json!({
+            "name": model.display,
+            "limit": {
+                "context": model.context_limit,
+                "output": catalog::OUTPUT_LIMIT,
+            },
+        });
+        if let Some(effort) = model.reasoning_effort {
+            entry["settings"] = json!({ "reasoningEffort": effort });
+        }
+        models.insert(model.name.into(), entry);
     }
 
     let value = json!({
@@ -73,6 +74,19 @@ mod tests {
                     assert!(model["limit"]["output"].as_u64().is_some());
                     assert!(model["name"].as_str().is_some_and(|n| !n.is_empty()));
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn inkling_carries_high_reasoning_effort() {
+        let spec = catalog::find("enmaas").unwrap();
+        let (_, value) = entry(&spec.declaratives[1]);
+        let inkling = &value["models"]["rits/thinkingmachines/Inkling-2-Small"];
+        assert_eq!(inkling["settings"]["reasoningEffort"], "high");
+        for (name, model) in value["models"].as_object().unwrap() {
+            if name != "rits/thinkingmachines/Inkling-2-Small" {
+                assert!(model.get("settings").is_none(), "{name} has settings");
             }
         }
     }
