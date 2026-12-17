@@ -28,6 +28,13 @@ RHEL 10.2 (x86_64 or aarch64):
 sudo dnf install ./redhat-ai-configurator-opencode-0.2.0-1.el10.x86_64.rpm
 ```
 
+For one-shot images and lab VMs there is also `packaging/bootstrap.sh`: run it
+as root with `ENMAAS_BASE_URL` (no `/v1` suffix) and `ENMAAS_API_KEY` set, and
+it downloads the v0.2.0 RPM and `SHA256SUMS`, verifies the checksum, installs
+the RPM, and configures EnMaaS as the `rhel` user
+(`--non-interactive --provider enmaas --format json`). Extra arguments are
+appended to the configurator invocation.
+
 The RPM does not require OpenCode. On first run the installer downloads the
 current Linux release to `~/.local/bin` when `opencode` is not on `PATH`, so no
 subscription repository or package is needed. Pass `--install-dir /usr/local/bin`
@@ -238,7 +245,7 @@ make rpm        # writes dist/rpmbuild/RPMS/.../redhat-ai-configurator-opencode-
 | `src/cli.rs` | Flags, non-interactive mode, doctor |
 | `src/tui.rs` | Interactive installer |
 | `src/settings.rs` | Endpoint resolution and warnings |
-| `packaging/` | RPM spec, man page, endpoints example |
+| `packaging/` | RPM spec, man page, endpoints example, bootstrap script |
 
 ## License
 

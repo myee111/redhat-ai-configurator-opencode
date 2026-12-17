@@ -78,6 +78,28 @@ zone `us-west2-c`, deleted afterwards):
 4. `opencode models` listed `enmaas-oai/rits/thinkingmachines/Inkling-2-Small`
    (DeepSeek is gone).
 
+## Bootstrap (2026-12-17)
+
+`packaging/bootstrap.sh` (run as root) downloads the v0.2.0 RPM and
+`SHA256SUMS` into a `mktemp -d`, verifies the checksum, installs the RPM and
+configures EnMaaS as the `rhel` user with
+`--non-interactive --provider enmaas --format json`. Validated on a throwaway
+GCP RHEL 10 instance (image `rhel-10-1-11-13-25`, zone `us-west2-c`, deleted
+afterwards) with dummy `.invalid` endpoints and `--no-validate`:
+
+1. Exit 0; `opencode.json` in `/home/rhel` has `model` set to
+   `enmaas-oai/rits/thinkingmachines/Inkling-2-Small`, `default_agent: build`,
+   and the Inkling entry carrying `settings.reasoningEffort: "high"`.
+2. A second identical run returned `changed: false` (idempotent).
+3. `ENMAAS_BASE_URL` was not persisted to `/etc/redhat-ai-configurator-opencode/endpoints.conf`;
+   only `endpoints.conf.example` is present. The downloaded RPM and
+   `SHA256SUMS` were removed by the script's exit trap.
+
+Note: with dummy `.invalid` endpoints, opencode 2.6.1's `opencode models`
+exits with a 500, so the bootstrap exits 7 (written but unverified) unless
+`--no-verify` is passed. With real endpoints, leave the default verification
+in place.
+
 ## Reproduce
 
 ```sh
